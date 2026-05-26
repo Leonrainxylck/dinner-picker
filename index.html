@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>今晚吃什么</title>
+  <style>
+    :root {
+      --ink: #211a17;
+      --muted: #6f625d;
+      --paper: #fff8ef;
+      --panel: rgba(255, 255, 255, 0.76);
+      --line: rgba(53, 38, 31, 0.12);
+      --red: #e94b4b;
+      --green: #2e9b6c;
+      --gold: #f2ad3d;
+      --blue: #3978c7;
+      --shadow: 0 24px 70px rgba(58, 34, 18, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(233, 75, 75, 0.18), transparent 30%),
+        radial-gradient(circle at 84% 12%, rgba(46, 155, 108, 0.18), transparent 28%),
+        linear-gradient(135deg, #fff4e2 0%, #ffe8d9 45%, #e8f4ef 100%);
+      overflow-x: hidden;
+    }
+
+    .shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 36px 18px;
+      position: relative;
+    }
+
+    .table {
+      width: min(1080px, 100%);
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .hero,
+    .side {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      border-radius: 28px;
+    }
+
+    .hero {
+      padding: clamp(24px, 4vw, 46px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: min(560px, calc(100vh - 72px));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: auto -80px -120px auto;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: conic-gradient(from 30deg, #f05a4f, #f3b845, #45a875, #3f78c8, #f05a4f);
+      opacity: 0.16;
+    }
+
+    .kicker {
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(233, 75, 75, 0.1);
+      color: #b92e34;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin: 22px 0 12px;
+      font-size: clamp(40px, 7vw, 72px);
+      line-height: 0.98;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      max-width: 560px;
+      color: var(--muted);
+      font-size: clamp(16px, 2.3vw, 20px);
+      line-height: 1.7;
+    }
+
+    .plate-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      margin: 24px auto 18px;
+      width: min(340px, 82vw);
+      aspect-ratio: 1;
+    }
+
+    .plate {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #fffdf8 0 34%, #f9dba7 35% 37%, #fffaf1 38% 58%, #efcf9e 59% 61%, #fff4df 62% 100%);
+      box-shadow: inset 0 12px 30px rgba(255,255,255,0.9), 0 22px 52px rgba(75, 41, 17, 0.2);
+      display: grid;
+      place-items: center;
+      transform: rotate(0deg);
+      transition: transform 0.7s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .plate.spin {
+      transform: rotate(360deg) scale(1.02);
+    }
+
+    .dish {
+      width: 64%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 45% 42%, rgba(255,255,255,0.38), transparent 15%),
+        radial-gradient(circle at 36% 58%, var(--food-a), transparent 21%),
+        radial-gradient(circle at 62% 37%, var(--food-b), transparent 22%),
+        radial-gradient(circle at 60% 65%, var(--food-c), transparent 26%),
+        linear-gradient(135deg, var(--food-a), var(--food-b));
+      box-shadow: inset 0 -18px 26px rgba(67, 37, 16, 0.16);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .dish-name {
+      margin: 0;
+      color: #fff;
+      text-align: center;
+      font-size: clamp(25px, 5vw, 42px);
+      line-height: 1.08;
+      font-weight: 900;
+      text-shadow: 0 3px 12px rgba(0,0,0,0.28);
+      word-break: keep-all;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: -2px;
+    }
+
+    .pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .draw {
+      min-width: 190px;
+      padding: 16px 22px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--red), #ff7f50);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+      box-shadow: 0 14px 28px rgba(233, 75, 75, 0.28);
+    }
+
+    .ghost {
+      padding: 14px 17px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.68);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      font-weight: 800;
+    }
+
+    .side {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-height: min(560px, calc(100vh - 72px));
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .chip {
+      padding: 13px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.64);
+      border: 1px solid var(--line);
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .chip.active {
+      background: #202020;
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(33, 26, 23, 0.18);
+    }
+
+    .list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .food-card {
+      min-height: 82px;
+      border-radius: 18px;
+      padding: 13px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .food-card strong {
+      font-size: 16px;
+    }
+
+    .food-card span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .history {
+      margin-top: auto;
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid var(--line);
+    }
+
+    .history-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 36px;
+    }
+
+    .small-tag {
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(242, 173, 61, 0.17);
+      color: #8a5a0e;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    @media (max-width: 840px) {
+      .shell {
+        padding: 18px 12px;
+      }
+
+      .table {
+        grid-template-columns: 1fr;
+      }
+
+      .hero,
+      .side {
+        min-height: auto;
+        border-radius: 22px;
+      }
+
+      .side {
+        padding: 18px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .chips,
+      .list {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        align-items: stretch;
+      }
+
+      .draw,
+      .ghost {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="table" aria-label="今晚吃什么随机选择器">
+      <div class="hero">
+        <div>
+          <div class="kicker">选择困难症急救中心</div>
+          <h1>今晚<br>吃什么？</h1>
+          <p class="subtitle">点一下，让命运和胃口友好协商。可以按心情筛选，也可以把选择权交给随机。</p>
+        </div>
+
+        <div>
+          <div class="plate-wrap" aria-live="polite">
+            <div class="plate" id="plate">
+              <div class="dish" id="dish">
+                <p class="dish-name" id="dishName">麻辣香锅</p>
+              </div>
+            </div>
+          </div>
+          <div class="meta">
+            <span class="pill" id="dishType">热辣过瘾</span>
+            <span class="pill" id="dishTime">约 25 分钟</span>
+            <span class="pill" id="dishMood">适合：想奖励自己</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="draw" id="drawButton" type="button">随机抽一个</button>
+          <button class="ghost" id="againButton" type="button">换个口味</button>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div>
+          <h2 class="section-title">按心情挑</h2>
+          <div class="chips" id="filters"></div>
+        </div>
+
+        <div>
+          <h2 class="section-title">候选菜单</h2>
+          <div class="list" id="foodList"></div>
+        </div>
+
+        <div class="history">
+          <h2 class="section-title">刚刚抽到</h2>
+          <div class="history-row" id="history">
+            <span class="small-tag">还没开始</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const foods = [
+      { name: "麻辣香锅", type: "热辣过瘾", time: "约 25 分钟", mood: "想奖励自己", group: "重口味", colors: ["#d6342f", "#f28d35", "#7a2e20"] },
+      { name: "番茄牛腩面", type: "暖胃满足", time: "约 20 分钟", mood: "需要被安慰", group: "暖胃", colors: ["#e74735", "#ffb13b", "#8d3d2e"] },
+      { name: "寿司拼盘", type: "清爽轻盈", time: "约 15 分钟", mood: "想吃得漂亮", group: "清淡", colors: ["#2f8f72", "#f6d46b", "#ef6f86"] },
+      { name: "韩式拌饭", type: "丰富均衡", time: "约 18 分钟", mood: "想要一碗搞定", group: "米饭", colors: ["#c63d35", "#f2b84b", "#3f8f56"] },
+      { name: "黄焖鸡米饭", type: "下饭稳妥", time: "约 22 分钟", mood: "今天别折腾", group: "米饭", colors: ["#d7902d", "#8fb44a", "#b45334"] },
+      { name: "烤肉饭", type: "香气拉满", time: "约 18 分钟", mood: "想吃肉", group: "米饭", colors: ["#9e5032", "#f1a340", "#4d7f52"] },
+      { name: "重庆小面", type: "麻辣痛快", time: "约 12 分钟", mood: "想快速开饭", group: "重口味", colors: ["#c91f2e", "#f08c2e", "#64201d"] },
+      { name: "椰子鸡火锅", type: "清甜热乎", time: "约 35 分钟", mood: "适合慢慢吃", group: "暖胃", colors: ["#62af86", "#f5df9d", "#9fc7b1"] },
+      { name: "沙拉鸡胸卷", type: "轻负担", time: "约 10 分钟", mood: "想清爽一点", group: "清淡", colors: ["#47a76a", "#f0c44b", "#d95d59"] },
+      { name: "咖喱猪排饭", type: "浓郁满足", time: "约 20 分钟", mood: "想要幸福感", group: "米饭", colors: ["#d99b2f", "#73472b", "#f3cb5a"] },
+      { name: "酸菜鱼", type: "酸辣开胃", time: "约 30 分钟", mood: "想吃点刺激的", group: "重口味", colors: ["#d5b442", "#7aa84f", "#df5d3f"] },
+      { name: "云吞汤面", type: "鲜香温柔", time: "约 16 分钟", mood: "想简单舒服", group: "暖胃", colors: ["#e7bb62", "#77a98d", "#c77b4f"] }
+    ];
+
+    const groups = ["全部", "米饭", "重口味", "暖胃", "清淡"];
+    let currentGroup = "全部";
+    let history = [];
+
+    const filters = document.querySelector("#filters");
+    const foodList = document.querySelector("#foodList");
+    const historyNode = document.querySelector("#history");
+    const plate = document.querySelector("#plate");
+    const dish = document.querySelector("#dish");
+    const dishName = document.querySelector("#dishName");
+    const dishType = document.querySelector("#dishType");
+    const dishTime = document.querySelector("#dishTime");
+    const dishMood = document.querySelector("#dishMood");
+
+    function candidates() {
+      return currentGroup === "全部" ? foods : foods.filter((food) => food.group === currentGroup);
+    }
+
+    function renderFilters() {
+      filters.innerHTML = groups.map((group) => (
+        `<button class="chip ${group === currentGroup ? "active" : ""}" type="button" data-group="${group}">${group}</button>`
+      )).join("");
+    }
+
+    function renderList() {
+      foodList.innerHTML = candidates().map((food) => (
+        `<div class="food-card"><strong>${food.name}</strong><span>${food.type} · ${food.time}</span></div>`
+      )).join("");
+    }
+
+    function renderHistory() {
+      if (!history.length) {
+        historyNode.innerHTML = `<span class="small-tag">还没开始</span>`;
+        return;
+      }
+      historyNode.innerHTML = history.map((name) => `<span class="small-tag">${name}</span>`).join("");
+    }
+
+    function setFood(food) {
+      const [a, b, c] = food.colors;
+      dish.style.setProperty("--food-a", a);
+      dish.style.setProperty("--food-b", b);
+      dish.style.setProperty("--food-c", c);
+      dishName.textContent = food.name;
+      dishType.textContent = food.type;
+      dishTime.textContent = food.time;
+      dishMood.textContent = `适合：${food.mood}`;
+    }
+
+    function drawFood() {
+      const pool = candidates();
+      const food = pool[Math.floor(Math.random() * pool.length)];
+      plate.classList.remove("spin");
+      void plate.offsetWidth;
+      plate.classList.add("spin");
+      setFood(food);
+      history = [food.name, ...history.filter((name) => name !== food.name)].slice(0, 6);
+      renderHistory();
+    }
+
+    filters.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-group]");
+      if (!button) return;
+      currentGroup = button.dataset.group;
+      renderFilters();
+      renderList();
+      drawFood();
+    });
+
+    document.querySelector("#drawButton").addEventListener("click", drawFood);
+    document.querySelector("#againButton").addEventListener("click", drawFood);
+
+    renderFilters();
+    renderList();
+    setFood(foods[0]);
+  </script>
+</body>
+</html>
